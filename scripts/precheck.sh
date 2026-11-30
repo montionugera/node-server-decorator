@@ -9,7 +9,8 @@ shell_tests(){ local t rc=0 o; for t in scripts/tests/*.test.sh; do o=$(bash "$t
 # full run, 23/23 green when re-run alone, load average 238 on a shared dev machine), so a red unit run is
 # retried up to twice; a real failure fails every attempt.
 node_unit(){
-  cd node && { [ -d node_modules ] || pnpm install --frozen-lockfile; } && pnpm -r run build || return 1
+  # Always install: a worktree whose node_modules predates a new workspace package has no links for it.
+  cd node && pnpm install --frozen-lockfile --prefer-offline && pnpm -r run build || return 1
   local attempt
   for attempt in 1 2 3; do
     pnpm -r test:unit && { [ "$attempt" -eq 1 ] || echo "WARN: node unit tests passed only on attempt $attempt of 3 (flaky specs)"; return 0; }
