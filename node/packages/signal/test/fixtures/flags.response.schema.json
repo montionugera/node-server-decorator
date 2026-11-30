@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "type": "string"
+    },
+    "flags": {
+      "additionalProperties": true,
+      "description": "free-form map: flag key -> {variant: string, value: string}",
+      "type": "object"
+    },
+    "rules_version": {
+      "type": "string"
+    },
+    "ttl": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "app",
+    "rules_version",
+    "ttl",
+    "flags"
+  ],
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://signal.joymify.com/contracts/v1/flags.response.schema.json"
+}

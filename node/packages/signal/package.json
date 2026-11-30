@@ -1,0 +1,49 @@
+{
+  "name": "@montionugera/joy-signal",
+  "version": "2.0.29",
+  "description": "joy-signal client: consent-gated events, SSR flags for SvelteKit, optional GA4 adapter.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./sveltekit": { "types": "./dist/sveltekit.d.ts", "default": "./dist/sveltekit.js" },
+    "./ga4": { "types": "./dist/ga4.d.ts", "default": "./dist/ga4.js" },
+    "./bucket": { "types": "./dist/bucket.d.ts", "default": "./dist/bucket.js" }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist/"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:unit": "jest --coverage",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "pnpm test:unit && pnpm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/montionugera/node-server-decorator.git",
+    "directory": "node/packages/signal"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.16.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "0.27.7",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.0",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "pnpm@9.14.2"
+}

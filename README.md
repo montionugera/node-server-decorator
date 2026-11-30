@@ -51,6 +51,7 @@ Alongside the core decorators, each language ships a small **entity-spec** stack
 | `server-decorator-gen-openapi` | Python | Same, emitting a byte-identical document |
 | `server_decorator/gen_openapi` | Nim | Same, emitting a byte-identical document |
 | `server-decorator-openapi` | Rust | Same, emitting a byte-identical document |
+| `@montionugera/joy-signal` | Node | Standalone joy-signal client: consent-gated events, SvelteKit SSR flags, optional GA4 adapter ([README](node/packages/signal/README.md)) |
 
 All five languages' `entity` packages emit byte-identical IR for the same declaration (asserted by `scripts/check-entity-parity.sh`), and the `gen-*` / `dto` packages are validated against `contracts/fixtures/entity-spec.cases.json`. The four `gen-openapi` packages emit a byte-identical OpenAPI 3.1 document from the same IR, checked by `scripts/check-openapi-parity.sh` against `contracts/fixtures/openapi.valid-user.json`.
 
@@ -62,7 +63,7 @@ Many microservice estates run a Node producer and a Python consumer, or vice ver
 
 ```
 .
-├── node/         # pnpm workspace: packages/core, entity, gen-zod, gen-openapi
+├── node/         # pnpm workspace: packages/core, entity, gen-zod, gen-openapi, signal
 ├── python/       # uv workspace: packages/core, entity, gen_pydantic, gen_openapi
 ├── go/           # Go module: entity IR producer
 ├── nim/          # Nimble package: macro entity DSL + OpenAPI generator
@@ -90,7 +91,7 @@ Unit-test coverage is enforced per package; a drop below the threshold fails the
 
 | Lane | Command | Gate |
 | ---- | ------- | ---- |
-| Node | `cd node && pnpm -r test:unit` | Line coverage, `coverageThreshold` in each package's `jest.config.js`: core 98, entity 97, gen-zod 100, gen-openapi 100 |
+| Node | `cd node && pnpm -r test:unit` | Line coverage, `coverageThreshold` in each package's `jest.config.js`: core 98, entity 97, gen-zod 100, gen-openapi 100, signal 99 |
 | Python | `cd python && bash scripts/check.sh` | Line coverage, `COV_MIN` in each package's `scripts/check.sh`: core 99, entity 96, gen_openapi 96, gen_pydantic 97 |
 | Go | `bash scripts/check-go-coverage.sh` | Statement coverage per package, thresholds at the top of the script; a new package must declare one |
 
