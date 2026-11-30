@@ -306,3 +306,47 @@ describe('consent store', () => {
     expect(c.get().bannerOpen).toBe(false)
   })
 })
+
+describe('review fixes: failures are visible once', () => {
+  it('warns on a non-2xx and a throwing subject()', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    stub('fetch', respond({}, 418))
+    await fetchFlags(flagOpts)
+    stub('fetch', respond({ nope: 1 }))
+    await fetchFlags(flagOpts)
+    await signalHandle({
+      ...flagOpts,
+      endpoint: '',
+      subject: () => {
+        throw new Error('boom-subject')
+      },
+    })({ event: { locals: {} }, resolve: async () => new Response() })
+    const msgs = warn.mock.calls.map((c) => String(c[0]))
+    expect(msgs.some((m) => m.includes('418'))).toBe(true)
+    expect(msgs.some((m) => m.includes('boom-subject'))).toBe(true)
+    warn.mockRestore()
+  })
+
+  it('warns when serverTrack cannot send', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    stub('crypto', {
+      getRandomValues: () => {
+        throw new Error('no-crypto-here')
+      },
+      subtle: crypto.subtle,
+    })
+    await serverTrack({ app: 'quant-fe', endpoint: 'http://x.test', secret: 's' })('user_created', { userId: 'u_1' })
+    expect(warn.mock.calls.some((c) => String(c[0]).includes('no-crypto-here'))).toBe(true)
+    warn.mockRestore()
+  })
+})
+
+it('serverTrack retries a 503 once', async () => {
+  jest.useFakeTimers()
+  const fetch = respond({}, 503)
+  stub('fetch', fetch)
+  const p = serverTrack({ app: 'quant-fe', endpoint: 'http://x.test', secret: 's' })('user_created', { userId: 'u_1' })
+  await jest.advanceTimersByTimeAsync(1500)
+  await p
+  expect(fetch).toHaveBeenCalledTimes(2)
+})

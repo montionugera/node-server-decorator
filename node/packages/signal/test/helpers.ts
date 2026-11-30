@@ -47,14 +47,24 @@ export interface Browser {
 export function browser(opts: { host?: string; search?: string; webdriver?: boolean; status?: number } = {}): Browser {
   const listeners = new Map<string, Array<() => void>>()
   const on = (t: string, f: () => void) => listeners.set(t, [...(listeners.get(t) ?? []), f])
+  const off = (t: string, f: () => void) =>
+    listeners.set(
+      t,
+      (listeners.get(t) ?? []).filter((x) => x !== f),
+    )
   const storage = new Map<string, string>()
-  const doc = { visibilityState: 'visible', addEventListener: (t: string, f: () => void) => on(`doc:${t}`, f) }
+  const doc = {
+    visibilityState: 'visible',
+    addEventListener: (t: string, f: () => void) => on(`doc:${t}`, f),
+    removeEventListener: (t: string, f: () => void) => off(`doc:${t}`, f),
+  }
   const sendBeacon = jest.fn(() => true)
   const fetch = jest.fn(async () => ({ status: opts.status ?? 202, ok: true }))
   stub('location', { hostname: opts.host ?? 'app.example.com', pathname: '/strategies/42', search: opts.search ?? '' })
   stub('navigator', { webdriver: opts.webdriver ?? false, sendBeacon })
   stub('document', doc)
   stub('addEventListener', on)
+  stub('removeEventListener', off)
   stub('fetch', fetch)
   stub('localStorage', {
     getItem: (k: string) => storage.get(k) ?? null,

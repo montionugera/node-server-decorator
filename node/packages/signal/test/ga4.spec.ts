@@ -346,3 +346,43 @@ describe('track', () => {
     expect(events()[0][2]).toEqual({})
   })
 })
+
+describe('review fixes', () => {
+  it('a throwing routeTemplate maps to /not-found instead of throwing', () => {
+    const ga = createGa4(
+      base({
+        routeTemplate: () => {
+          throw new Error('x')
+        },
+      }),
+    )
+    expect(() => ga.grant('/')).not.toThrow()
+    ga.pageView('/x')
+    expect((events().at(-1)![2] as Record<string, string>).page_title).toBe('/not-found')
+  })
+
+  it('a throwing or non-boolean validator drops the param', () => {
+    const ga = createGa4(
+      base({
+        events: {
+          cta: {
+            a: () => {
+              throw new Error('x')
+            },
+            b: () => 1 as unknown as boolean,
+            c: () => true,
+          },
+        },
+      }),
+    )
+    ga.grant('/')
+    expect(() => ga.track('cta', { a: 1, b: 2, c: 3 })).not.toThrow()
+    expect(events().at(-1)![2]).toEqual({ c: 3 })
+  })
+
+  it('UTM values that carry PII never reach page_location', () => {
+    expect(sanitizeUtmValue('jane@example.com')).toBeNull()
+    expect(sanitizeUtmValue('call +66812345678')).toBeNull()
+    expect(sanitizeUtmValue('spring_sale')).toBe('spring_sale')
+  })
+})

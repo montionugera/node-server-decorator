@@ -1,4 +1,4 @@
-import { cleanPath, deliver, idOk, NAME, scrub, uuidv7, type Consent, type Flags } from './index.js'
+import { cleanPath, deliver, idOk, NAME, scrub, uuidv7, warnOnce, type Consent, type Flags } from './index.js'
 
 export type { Consent, Flags } from './index.js'
 
@@ -42,16 +42,23 @@ export async function fetchFlags(o: FlagsOptions, subject?: Subject | null): Pro
       headers: { 'x-signal-key': o.publicKey },
       signal: ctl.signal,
     })
-    if (!r.ok) return fallback
+    if (!r.ok) {
+      warnOnce(`GET /v1/flags answered ${r.status}; rendering defaults`)
+      return fallback
+    }
     const flags: unknown = (await r.json())?.flags
-    if (!flags || typeof flags !== 'object' || Array.isArray(flags)) return fallback
+    if (!flags || typeof flags !== 'object' || Array.isArray(flags)) {
+      warnOnce('GET /v1/flags returned no flags map; rendering defaults')
+      return fallback
+    }
     const out = { ...fallback }
     for (const [k, v] of Object.entries(flags as Record<string, { variant?: unknown; value?: unknown }>)) {
       if (typeof v?.variant === 'string')
         out[k] = { variant: v.variant, value: typeof v.value === 'string' ? v.value : v.variant }
     }
     return out
-  } catch {
+  } catch (e) {
+    warnOnce(`GET /v1/flags failed (${ctl.signal.aborted ? 'timeout' : String(e)}); rendering defaults`)
     return fallback
   } finally {
     clearTimeout(t)
@@ -64,7 +71,8 @@ export function signalHandle<E extends { locals: object }>(o: HandleOptions<E>) 
     let subject: Subject | null | undefined
     try {
       subject = o.subject?.(event)
-    } catch {
+    } catch (e) {
+      warnOnce(`signalHandle subject() threw (${String(e)}); evaluating as none`)
       subject = null
     }
     ;(event.locals as { flags?: Flags }).flags = await fetchFlags(o, subject && idOk(subject.id) ? subject : null)
@@ -94,7 +102,7 @@ const b64url = (bytes: Uint8Array) =>
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
 
-/** A compact HS256 JWT (Web Crypto, so it runs on Node 18+ and edge runtimes). */
+/** A compact HS256 JWT (Web Crypto, so it runs on Node 20+ and edge runtimes). */
 export async function signJwt(secret: string, claims: Record<string, unknown>): Promise<string> {
   const enc = new TextEncoder()
   const part = (v: object) => b64url(enc.encode(JSON.stringify(v)))
@@ -134,7 +142,9 @@ export function serverTrack(o: ServerTrackOptions): (name: string, e: ServerEven
         events: [event],
       })
       await deliver(url, { authorization: `Bearer ${token}` }, body)
-    } catch {}
+    } catch (e) {
+      warnOnce(`serverTrack failed (${String(e)}); event dropped`)
+    }
   }
 }
 

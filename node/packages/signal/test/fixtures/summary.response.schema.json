@@ -20,12 +20,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "variant",
-          "exposures",
-          "conversions",
-          "rate"
-        ],
+        "required": ["variant", "exposures", "conversions", "rate"],
         "type": "object"
       },
       "type": "array"
@@ -56,20 +51,11 @@
           "type": "number"
         }
       },
-      "required": [
-        "chi2",
-        "p_value",
-        "flag"
-      ],
+      "required": ["chi2", "p_value", "flag"],
       "type": "object"
     },
     "status": {
-      "enum": [
-        "insufficient_sample",
-        "invalid_srm",
-        "running",
-        "ready"
-      ],
+      "enum": ["insufficient_sample", "invalid_srm", "running", "ready"],
       "type": "string"
     },
     "test": {
@@ -85,10 +71,7 @@
           "type": "number"
         },
         "lift": {
-          "type": [
-            "number",
-            "null"
-          ]
+          "type": ["number", "null"]
         },
         "p_value": {
           "type": "number"
@@ -97,30 +80,14 @@
           "type": "number"
         }
       },
-      "required": [
-        "z",
-        "p_value",
-        "diff",
-        "ci95",
-        "lift"
-      ],
+      "required": ["z", "p_value", "diff", "ci95", "lift"],
       "type": "object"
     },
     "warning": {
       "type": "string"
     }
   },
-  "required": [
-    "experiment",
-    "status",
-    "metric",
-    "srm",
-    "arms",
-    "test",
-    "warning",
-    "computed_at",
-    "rules_version"
-  ],
+  "required": ["experiment", "status", "metric", "srm", "arms", "test", "warning", "computed_at", "rules_version"],
   "type": "object",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://signal.joymify.com/contracts/v1/summary.response.schema.json"

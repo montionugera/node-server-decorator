@@ -6,11 +6,7 @@
       "type": "string"
     },
     "consent": {
-      "enum": [
-        "granted",
-        "denied",
-        "unknown"
-      ],
+      "enum": ["granted", "denied", "unknown"],
       "type": "string"
     },
     "events": {
@@ -89,11 +85,7 @@
             "type": "object"
           }
         },
-        "required": [
-          "event_id",
-          "name",
-          "occurred_at"
-        ],
+        "required": ["event_id", "name", "occurred_at"],
         "type": "object"
       },
       "maxItems": 100,
@@ -105,11 +97,7 @@
       "type": "string"
     }
   },
-  "required": [
-    "app",
-    "consent",
-    "events"
-  ],
+  "required": ["app", "consent", "events"],
   "type": "object",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://signal.joymify.com/contracts/v1/event.schema.json"

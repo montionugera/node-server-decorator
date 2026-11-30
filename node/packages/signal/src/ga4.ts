@@ -1,3 +1,5 @@
+import { redact } from './pii.js'
+
 export interface Ga4Options {
   measurementId: string | null | undefined
   routeTemplate: (routeIdOrPath: string | null | undefined) => string | null
@@ -27,6 +29,13 @@ const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ut
 const MAX_UTM_LEN = 200
 const EPOCH = 'Thu, 01 Jan 1970 00:00:00 GMT'
 
+const safe = (valid: (v: unknown) => boolean, v: unknown) => {
+  try {
+    return valid(v) === true
+  } catch {
+    return false
+  }
+}
 const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k)
 const hasWindow = () => typeof window !== 'undefined' && typeof document !== 'undefined'
 
@@ -47,7 +56,7 @@ export function sanitizeUtmValue(raw: unknown): string | null {
     .trim()
     .slice(0, MAX_UTM_LEN)
     .trim()
-  return cleaned || null
+  return cleaned && redact(cleaned) === cleaned ? cleaned : null
 }
 
 function utmSearch(search: string): string {
@@ -78,8 +87,11 @@ export function createGa4(o: Ga4Options): Ga4 {
   const pageTriple = (routeId: string | null | undefined): Record<string, string> | null => {
     const origin = httpOrigin(location.origin)
     if (!origin || origin !== location.origin) return null
-    let template = o.routeTemplate(routeId)
-    if (typeof template !== 'string' || !TEMPLATE_RE.test(template)) template = NOT_FOUND
+    let raw: unknown
+    try {
+      raw = o.routeTemplate(routeId)
+    } catch {}
+    const template = typeof raw === 'string' && TEMPLATE_RE.test(raw) ? raw : NOT_FOUND
     const utm = o.withUtm ? utmSearch(location.search) : ''
     return {
       page_location: origin + template + utm,
@@ -185,7 +197,7 @@ export function createGa4(o: Ga4Options): Ga4 {
       const out: Record<string, Primitive> = {}
       for (const [key, valid] of Object.entries(spec)) {
         const v = has(params, key) ? params[key] : undefined
-        if (valid(v)) out[key] = v as Primitive
+        if (safe(valid, v)) out[key] = v as Primitive
       }
       send('event', name, out)
     },

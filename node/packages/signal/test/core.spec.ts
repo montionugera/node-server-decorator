@@ -23,6 +23,8 @@ describe('auto-disable and kill switch', () => {
     ['localhost', { host: 'localhost' }, {}],
     ['127.0.0.1', { host: '127.0.0.1' }, {}],
     ['*.local', { host: 'quant.orb.local' }, {}],
+    ['*.localhost', { host: 'app.localhost' }, {}],
+    ['localhost.', { host: 'localhost.' }, {}],
     ['webdriver', { webdriver: true }, {}],
   ])('%s sends nothing', async (_n, b, o) => {
     const env = browser(b)
@@ -53,7 +55,7 @@ describe('consent', () => {
     const [url, init] = env.fetch.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }]
     expect(url).toBe('https://signal.example.com/v1/events')
     expect(init.headers['x-signal-key']).toBe('pk_test')
-    expect(init.keepalive).toBe(true)
+    expect(init.keepalive).toBe(false)
     const body = bodyOf(env.fetch)
     expectValidBatch(body)
     expect(body).toMatchObject({ app: 'quant-fe', consent: 'unknown' })
@@ -170,56 +172,64 @@ describe('batching and delivery', () => {
     expect(env.fetch).not.toHaveBeenCalled()
   })
 
-  it('pagehide uses sendBeacon with the key in the query string', () => {
-    const env = browser()
-    const s = createSignal(opts)
-    s.track('page_view')
-    env.fire('pagehide')
-    expect(env.fetch).not.toHaveBeenCalled()
-    const [url, blob] = env.sendBeacon.mock.calls[0] as unknown as [string, Blob]
-    expect(url).toBe('https://signal.example.com/v1/events?k=pk_test')
-    expect(blob.type).toBe('application/json')
-    env.fire('pagehide')
-    expect(env.sendBeacon).toHaveBeenCalledTimes(1)
-  })
-
-  it('beacon body matches the schema', async () => {
+  it('pagehide sends the queue with fetch(keepalive) and the key header, once', async () => {
     const env = browser()
     const s = createSignal({ ...opts, userId: 'u_1' })
     s.track('page_view')
     env.fire('pagehide')
-    const blob = (env.sendBeacon.mock.calls[0] as unknown as [string, Blob])[1]
-    expectValidBatch(await blob.text())
-  })
-
-  it('visibilitychange=hidden beacons; visible does not', () => {
-    const env = browser()
-    const s = createSignal(opts)
-    s.track('page_view')
-    env.fire('doc:visibilitychange')
-    expect(env.sendBeacon).not.toHaveBeenCalled()
-    env.doc.visibilityState = 'hidden'
-    env.fire('doc:visibilitychange')
-    expect(env.sendBeacon).toHaveBeenCalledTimes(1)
-  })
-
-  it.each([
-    ['returns false', () => false],
-    [
-      'throws',
-      () => {
-        throw new TypeError('not allowed')
-      },
-    ],
-  ])('falls back to fetch(keepalive) when sendBeacon %s', async (_n, impl) => {
-    const env = browser()
-    env.sendBeacon.mockImplementation(impl)
-    const s = createSignal(opts)
-    s.track('page_view')
     env.fire('pagehide')
     await Promise.resolve()
+    expect(env.sendBeacon).not.toHaveBeenCalled()
     expect(env.fetch).toHaveBeenCalledTimes(1)
-    expect((env.fetch.mock.calls[0] as [string])[0]).toBe('https://signal.example.com/v1/events')
+    const [url, init] = env.fetch.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }]
+    expect(url).toBe('https://signal.example.com/v1/events')
+    expect(init.keepalive).toBe(true)
+    expect(init.headers['x-signal-key']).toBe('pk_test')
+    expectValidBatch(bodyOf(env.fetch))
+  })
+
+  it('visibilitychange=hidden sends; visible does not', async () => {
+    const env = browser()
+    const s = createSignal(opts)
+    s.track('page_view')
+    env.fire('doc:visibilitychange')
+    expect(env.fetch).not.toHaveBeenCalled()
+    env.doc.visibilityState = 'hidden'
+    env.fire('doc:visibilitychange')
+    await Promise.resolve()
+    expect(env.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('destroy sends the queue and detaches the page listeners', async () => {
+    const env = browser()
+    const s = createSignal(opts)
+    s.track('page_view')
+    s.destroy()
+    await Promise.resolve()
+    createSignal({ ...opts, env: 'dev' }).destroy()
+    expect(env.fetch).toHaveBeenCalledTimes(1)
+    s.track('page_view')
+    env.doc.visibilityState = 'hidden'
+    env.fire('pagehide')
+    env.fire('doc:visibilitychange')
+    expect(env.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('splits a large queue into bodies under 60 KB', async () => {
+    const env = browser()
+    const s = createSignal(opts)
+    const big = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`k${i}`, 'v'.repeat(256)]))
+    for (let i = 0; i < 19; i++) s.track('page_view', big)
+    await s.flush()
+    expect(env.fetch.mock.calls.length).toBeGreaterThan(1)
+    let total = 0
+    for (let i = 0; i < env.fetch.mock.calls.length; i++) {
+      const raw = (env.fetch.mock.calls[i] as [string, { body: string }])[1].body
+      expect(raw.length).toBeLessThanOrEqual(60_000)
+      expectValidBatch(raw)
+      total += JSON.parse(raw).events.length
+    }
+    expect(total).toBe(19)
   })
 
   it('a 503 is retried once with the same body, then dropped', async () => {
@@ -295,10 +305,13 @@ describe('events', () => {
     s.track('ok_event')
     s.identify('')
     s.pageView()
+    s.pageView(null)
+    s.track('odd_path', null as unknown as Record<string, unknown>, 42 as unknown as string)
     await s.flush()
     const body = bodyOf(env.fetch)
-    expect(body.events.map((e: { name: string }) => e.name)).toEqual(['ok_event', 'page_view'])
-    expect(body.events[1].path).toBe('/strategies/42')
+    expectValidBatch(body)
+    expect(body.events.map((e: { name: string }) => e.name)).toEqual(['ok_event', 'page_view', 'page_view', 'odd_path'])
+    expect(body.events.every((e: { path?: string; props?: unknown }) => !e.path && !e.props)).toBe(true)
     expect(body.events.every((e: { subject?: unknown }) => !e.subject)).toBe(true)
   })
 
@@ -355,5 +368,60 @@ describe('helpers', () => {
     expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
     expect(a.slice(0, 13) < b.slice(0, 13)).toBe(true)
     expect(parseInt(a.replace(/-/g, '').slice(0, 12), 16)).toBe(1_700_000_000_000)
+  })
+})
+
+describe('review fixes', () => {
+  it('skips the 503 retry when consent changed in between', async () => {
+    jest.useFakeTimers()
+    const env = browser({ status: 503 })
+    const s = createSignal({ ...opts, consent: 'granted' })
+    s.track('page_view')
+    const done = s.flush()
+    s.setConsent('denied')
+    await jest.advanceTimersByTimeAsync(1500)
+    await done
+    expect(env.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('warns once on a 4xx (misconfiguration), not on 429, and once on a non-prod env', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const env = browser({ status: 403 })
+    const s = createSignal(opts)
+    s.track('page_view')
+    await s.flush()
+    s.track('page_view')
+    await s.flush()
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0][0])).toContain('403')
+    env.fetch.mockResolvedValue({ status: 429, ok: false })
+    s.track('page_view')
+    await s.flush()
+    createSignal({ ...opts, env: 'staging' })
+    createSignal({ ...opts, env: 'staging' })
+    expect(warn).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+
+  it('redacts PII in landing UTM values', () => {
+    expect(readUtm('?utm_content=jane%40example.com&utm_source=mail')).toEqual({
+      content: '[redacted]',
+      source: 'mail',
+    })
+  })
+
+  it('redacts IPv6 and IPv4 like the service', () => {
+    expect(scrub({ a: 'from 2001:db8::1 and 10.0.0.1' })).toEqual({ a: 'from [redacted] and [redacted]' })
+  })
+
+  it('drops keys longer than 64 chars', () => {
+    expect(scrub({ ['k'.repeat(65)]: 1, ok: 2 })).toEqual({ ok: 2 })
+  })
+
+  it('stays fast on hostile long strings (no regex blow-up)', () => {
+    const t = Date.now()
+    scrub({ q: 'a@' + 'a.'.repeat(32_000), r: 'a'.repeat(64_000) })
+    cleanPath('/' + 'a@a.'.repeat(20_000))
+    expect(Date.now() - t).toBeLessThan(200)
   })
 })

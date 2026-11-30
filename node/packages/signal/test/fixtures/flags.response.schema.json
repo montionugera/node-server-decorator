@@ -17,12 +17,7 @@
       "type": "integer"
     }
   },
-  "required": [
-    "app",
-    "rules_version",
-    "ttl",
-    "flags"
-  ],
+  "required": ["app", "rules_version", "ttl", "flags"],
   "type": "object",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://signal.joymify.com/contracts/v1/flags.response.schema.json"
