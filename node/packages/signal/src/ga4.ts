@@ -190,13 +190,13 @@ export function createGa4(o: Ga4Options): Ga4 {
       if (page) send('event', 'page_view', page)
     },
 
-    track(name, params = {}) {
+    track(name, params) {
       if (!active() || !granted || !loaded) return
       const spec = o.events && has(o.events, name) ? o.events[name] : null
       if (!spec) return
       const out: Record<string, Primitive> = {}
       for (const [key, valid] of Object.entries(spec)) {
-        const v = has(params, key) ? params[key] : undefined
+        const v = params && typeof params === 'object' && has(params, key) ? params[key] : undefined
         if (safe(valid, v)) out[key] = v as Primitive
       }
       send('event', name, out)

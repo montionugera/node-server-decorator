@@ -378,6 +378,8 @@ describe('review fixes', () => {
     ga.grant('/')
     expect(() => ga.track('cta', { a: 1, b: 2, c: 3 })).not.toThrow()
     expect(events().at(-1)![2]).toEqual({ c: 3 })
+    expect(() => ga.track('cta', null as unknown as Record<string, unknown>)).not.toThrow()
+    expect(events().at(-1)![2]).toEqual({})
   })
 
   it('UTM values that carry PII never reach page_location', () => {

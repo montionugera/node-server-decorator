@@ -215,20 +215,22 @@ describe('batching and delivery', () => {
     expect(env.fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('splits a large queue into bodies under 60 KB', async () => {
+  it('splits a large queue into bodies under 60 KB of bytes; only the first gets keepalive on hide', async () => {
     const env = browser()
     const s = createSignal(opts)
-    const big = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`k${i}`, 'v'.repeat(256)]))
+    const big = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`k${i}`, 'ไทย'.repeat(85)]))
     for (let i = 0; i < 19; i++) s.track('page_view', big)
-    await s.flush()
-    expect(env.fetch.mock.calls.length).toBeGreaterThan(1)
+    env.fire('pagehide')
+    await Promise.resolve()
+    const calls = env.fetch.mock.calls as [string, { body: string; keepalive: boolean }][]
+    expect(calls.length).toBeGreaterThan(1)
     let total = 0
-    for (let i = 0; i < env.fetch.mock.calls.length; i++) {
-      const raw = (env.fetch.mock.calls[i] as [string, { body: string }])[1].body
-      expect(raw.length).toBeLessThanOrEqual(60_000)
-      expectValidBatch(raw)
-      total += JSON.parse(raw).events.length
-    }
+    calls.forEach(([, init], i) => {
+      expect(new TextEncoder().encode(init.body).length).toBeLessThanOrEqual(60_000)
+      expect(init.keepalive).toBe(i === 0)
+      expectValidBatch(init.body)
+      total += JSON.parse(init.body).events.length
+    })
     expect(total).toBe(19)
   })
 
@@ -301,6 +303,8 @@ describe('events', () => {
     const env = browser()
     const s = createSignal({ ...opts, userId: 'x'.repeat(129) })
     s.track('Bad Name')
+    s.track(undefined as unknown as string)
+    s.track(null as unknown as string)
     s.track('a')
     s.track('ok_event')
     s.identify('')

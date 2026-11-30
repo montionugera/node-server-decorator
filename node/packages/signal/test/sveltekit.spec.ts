@@ -181,6 +181,7 @@ describe('serverTrack', () => {
     const track = serverTrack({ app: 'quant-fe', endpoint: 'http://x.test', secret: SECRET })
     await track('Bad', { userId: 'u_1' })
     await track('user_created', { userId: '' })
+    await track(undefined as unknown as string, { userId: 'u_1' })
     expect(fetch).not.toHaveBeenCalled()
   })
 
@@ -308,26 +309,36 @@ describe('consent store', () => {
 })
 
 describe('review fixes: failures are visible once', () => {
-  it('warns on a non-2xx and a throwing subject()', async () => {
+  // warnOnce state is module-wide, so each case loads a fresh copy of the module.
+  const fresh = async () => {
+    let mod!: typeof import('../src/sveltekit')
+    await jest.isolateModulesAsync(async () => {
+      mod = await import('../src/sveltekit')
+    })
+    return mod
+  }
+
+  it('warns on a non-2xx and a throwing subject(), without echoing the error text', async () => {
+    const m = await fresh()
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     stub('fetch', respond({}, 418))
-    await fetchFlags(flagOpts)
-    stub('fetch', respond({ nope: 1 }))
-    await fetchFlags(flagOpts)
-    await signalHandle({
+    await m.fetchFlags(flagOpts)
+    await m.signalHandle({
       ...flagOpts,
       endpoint: '',
       subject: () => {
-        throw new Error('boom-subject')
+        throw new Error('boom-subject u_123')
       },
     })({ event: { locals: {} }, resolve: async () => new Response() })
     const msgs = warn.mock.calls.map((c) => String(c[0]))
     expect(msgs.some((m) => m.includes('418'))).toBe(true)
-    expect(msgs.some((m) => m.includes('boom-subject'))).toBe(true)
+    expect(msgs.some((m) => m.includes('subject() threw'))).toBe(true)
+    expect(msgs.join()).not.toContain('u_123')
     warn.mockRestore()
   })
 
-  it('warns when serverTrack cannot send', async () => {
+  it('warns once when serverTrack cannot send', async () => {
+    const m = await fresh()
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     stub('crypto', {
       getRandomValues: () => {
@@ -335,8 +346,10 @@ describe('review fixes: failures are visible once', () => {
       },
       subtle: crypto.subtle,
     })
-    await serverTrack({ app: 'quant-fe', endpoint: 'http://x.test', secret: 's' })('user_created', { userId: 'u_1' })
-    expect(warn.mock.calls.some((c) => String(c[0]).includes('no-crypto-here'))).toBe(true)
+    const track = m.serverTrack({ app: 'quant-fe', endpoint: 'http://x.test', secret: 's' })
+    await track('user_created', { userId: 'u_1' })
+    await track('user_created', { userId: 'u_1' })
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes('could not sign or send'))).toHaveLength(1)
     warn.mockRestore()
   })
 })

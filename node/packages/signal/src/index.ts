@@ -52,6 +52,7 @@ const MAX_QUEUE = 20
 const FLUSH_MS = 5000
 const TIMEOUT_MS = 2000
 const MAX_BODY = 60_000
+const bytes = (s: string) => new TextEncoder().encode(s).length
 
 /** One console warning per message, so a misconfiguration is visible without flooding the console. */
 const warned = new Set<string>()
@@ -176,7 +177,7 @@ export function createSignal(o: SignalOptions): Signal {
     const head = { app: o.app, consent, sent_at: new Date().toISOString() }
     let batch: WireEvent[] = []
     for (const e of queue.splice(0)) {
-      if (batch.length && JSON.stringify({ ...head, events: [...batch, e] }).length > MAX_BODY) {
+      if (batch.length && bytes(JSON.stringify({ ...head, events: [...batch, e] })) > MAX_BODY) {
         bodies.push(JSON.stringify({ ...head, events: batch }))
         batch = []
       }
@@ -189,7 +190,10 @@ export function createSignal(o: SignalOptions): Signal {
   const send = (bodies: string[], keepalive = false) => {
     const sentWith = consent
     return Promise.all(
-      bodies.map((b) => deliver(url, { 'x-signal-key': o.publicKey }, b, keepalive, () => consent === sentWith)),
+      // The 64 KB keepalive budget is shared by all in-flight requests, so only the first body gets it.
+      bodies.map((b, i) =>
+        deliver(url, { 'x-signal-key': o.publicKey }, b, keepalive && i === 0, () => consent === sentWith),
+      ),
     ).then(() => {})
   }
 
@@ -203,7 +207,7 @@ export function createSignal(o: SignalOptions): Signal {
   }
 
   const enqueue = (name: string, props?: Record<string, unknown>, path?: string) => {
-    if (!NAME.test(name)) return
+    if (typeof name !== 'string' || !NAME.test(name)) return
     const e: WireEvent = { event_id: uuidv7(), name, occurred_at: new Date().toISOString() }
     const a = anonId()
     if (userId || a) e.subject = { ...(userId && { user_id: userId }), ...(a && { anon_id: a }) }

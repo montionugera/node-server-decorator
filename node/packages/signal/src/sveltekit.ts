@@ -57,8 +57,8 @@ export async function fetchFlags(o: FlagsOptions, subject?: Subject | null): Pro
         out[k] = { variant: v.variant, value: typeof v.value === 'string' ? v.value : v.variant }
     }
     return out
-  } catch (e) {
-    warnOnce(`GET /v1/flags failed (${ctl.signal.aborted ? 'timeout' : String(e)}); rendering defaults`)
+  } catch {
+    warnOnce(`GET /v1/flags ${ctl.signal.aborted ? 'timed out' : 'failed'}; rendering defaults`)
     return fallback
   } finally {
     clearTimeout(t)
@@ -71,8 +71,8 @@ export function signalHandle<E extends { locals: object }>(o: HandleOptions<E>) 
     let subject: Subject | null | undefined
     try {
       subject = o.subject?.(event)
-    } catch (e) {
-      warnOnce(`signalHandle subject() threw (${String(e)}); evaluating as none`)
+    } catch {
+      warnOnce('signalHandle subject() threw; evaluating as none')
       subject = null
     }
     ;(event.locals as { flags?: Flags }).flags = await fetchFlags(o, subject && idOk(subject.id) ? subject : null)
@@ -122,7 +122,7 @@ export function serverTrack(o: ServerTrackOptions): (name: string, e: ServerEven
   if (!endpoint || !secret) return () => Promise.resolve()
   const url = `${base(endpoint)}/v1/events`
   return async (name, e) => {
-    if (!NAME.test(name) || !idOk(e.userId)) return
+    if (typeof name !== 'string' || !NAME.test(name) || !idOk(e.userId)) return
     try {
       const iat = Math.floor(Date.now() / 1000)
       const token = await signJwt(secret, { iss: o.app, aud: 'joy-signal', iat, exp: iat + (o.ttlSeconds ?? 300) })
@@ -142,8 +142,8 @@ export function serverTrack(o: ServerTrackOptions): (name: string, e: ServerEven
         events: [event],
       })
       await deliver(url, { authorization: `Bearer ${token}` }, body)
-    } catch (e) {
-      warnOnce(`serverTrack failed (${String(e)}); event dropped`)
+    } catch {
+      warnOnce('serverTrack could not sign or send; event dropped')
     }
   }
 }
