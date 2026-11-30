@@ -1,0 +1,104 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "pattern": "^[a-z][a-z0-9-]{1,63}$",
+      "type": "string"
+    },
+    "consent": {
+      "enum": ["granted", "denied", "unknown"],
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "description": "client-generated UUIDv7",
+            "format": "uuid",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^([a-z][a-z0-9_]{1,63}|\\$exposure)$",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "path": {
+            "description": "route template; query and fragment are stripped",
+            "maxLength": 512,
+            "type": "string"
+          },
+          "props": {
+            "additionalProperties": true,
+            "description": "free-form map: flat, at most 20 keys, string values capped at 256 chars",
+            "type": "object"
+          },
+          "subject": {
+            "additionalProperties": false,
+            "properties": {
+              "anon_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "user_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "utm": {
+            "additionalProperties": false,
+            "properties": {
+              "campaign": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "content": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "medium": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "source": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "term": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": ["event_id", "name", "occurred_at"],
+        "type": "object"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "type": "array"
+    },
+    "sent_at": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": ["app", "consent", "events"],
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://signal.joymify.com/contracts/v1/event.schema.json"
+}

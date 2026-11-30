@@ -34,7 +34,7 @@ Node lives at `node/packages/core` under a pnpm workspace rooted at `node/`; Pyt
 
 | Task | Command |
 |------|---------|
-| Node unit tests + coverage gate (fast) | `cd node && pnpm -r test:unit` (each package's `jest.config.js` holds a `coverageThreshold` on lines: core 98, entity 97, gen-zod 100, gen-openapi 100; plain `test` and `test:e2e` collect no coverage) |
+| Node unit tests + coverage gate (fast) | `cd node && pnpm -r test:unit` (each package's `jest.config.js` holds a `coverageThreshold` on lines: core 98, entity 97, gen-zod 100, gen-openapi 100, signal 99; plain `test` and `test:e2e` collect no coverage) |
 | Node e2e (needs Docker) | `cd node && pnpm -r test:e2e` |
 | Backend-specific e2e | `cd node && pnpm -r test:e2e:redis` / `:rabbitmq` / `:kafka` |
 | Single Jest test file | `cd node/packages/core && pnpm test -- --testPathPattern=cache.spec` |
