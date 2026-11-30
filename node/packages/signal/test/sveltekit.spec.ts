@@ -342,11 +342,11 @@ describe('review fixes: failures are visible once', () => {
 })
 
 it('serverTrack retries a 503 once', async () => {
-  jest.useFakeTimers()
+  const rnd = jest.spyOn(Math, 'random').mockReturnValue(0)
   const fetch = respond({}, 503)
   stub('fetch', fetch)
   const p = serverTrack({ app: 'quant-fe', endpoint: 'http://x.test', secret: 's' })('user_created', { userId: 'u_1' })
-  await jest.advanceTimersByTimeAsync(1500)
   await p
   expect(fetch).toHaveBeenCalledTimes(2)
+  rnd.mockRestore()
 })
