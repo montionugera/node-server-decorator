@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "repo": "node-server-decorator",
+  "archetype": "polyglot-library",
+  "bypass_threshold": {
+    "max_lines": 250,
+    "max_files": 3
+  },
+  "orchestrator": {
+    "role": "chief_of_staff",
+    "edits_code": false
+  },
+  "lanes": [
+    {
+      "id": "contracts-interop",
+      "role": "Wire Contract & Interop Steward",
+      "owns": ["contracts/**", "interop/**"],
+      "forbidden": [
+        "node/**",
+        "python/**",
+        "go/**",
+        "go.mod",
+        "rust/**",
+        "nim/**",
+        "scripts/**",
+        "README.md",
+        ".claude/team-org.json"
+      ],
+      "verify_cmd": "go test -count=1 ./go/entity/... ./go/openapi/...",
+      "model_tier": "pro"
+    },
+    {
+      "id": "node",
+      "role": "Node/TypeScript Package Engineer",
+      "owns": ["node/**"],
+      "forbidden": [
+        "contracts/**",
+        "python/**",
+        "go/**",
+        "go.mod",
+        "rust/**",
+        "nim/**",
+        "scripts/**",
+        "README.md",
+        ".claude/team-org.json"
+      ],
+      "verify_cmd": "cd node/packages/core && pnpm exec tsc --noEmit",
+      "model_tier": "standard"
+    },
+    {
+      "id": "python",
+      "role": "Python Package Engineer",
+      "owns": ["python/**"],
+      "forbidden": [
+        "contracts/**",
+        "node/**",
+        "go/**",
+        "go.mod",
+        "rust/**",
+        "nim/**",
+        "scripts/**",
+        "README.md",
+        ".claude/team-org.json"
+      ],
+      "verify_cmd": "cd python && uv run ruff check packages",
+      "model_tier": "standard"
+    },
+    {
+      "id": "go",
+      "role": "Go Module Engineer",
+      "owns": ["go/**", "go.mod"],
+      "forbidden": [
+        "contracts/**",
+        "node/**",
+        "python/**",
+        "rust/**",
+        "nim/**",
+        "scripts/**",
+        "README.md",
+        ".claude/team-org.json"
+      ],
+      "verify_cmd": "go vet ./go/core/... && go test ./go/core/...",
+      "model_tier": "standard"
+    },
+    {
+      "id": "rust",
+      "role": "Rust Crates Engineer",
+      "owns": ["rust/**"],
+      "forbidden": [
+        "contracts/**",
+        "node/**",
+        "python/**",
+        "go/**",
+        "go.mod",
+        "nim/**",
+        "scripts/**",
+        "README.md",
+        ".claude/team-org.json"
+      ],
+      "verify_cmd": "cd rust && cargo check --workspace",
+      "model_tier": "standard"
+    },
+    {
+      "id": "nim",
+      "role": "Nim Package Engineer",
+      "owns": ["nim/**"],
+      "forbidden": [
+        "contracts/**",
+        "node/**",
+        "python/**",
+        "go/**",
+        "go.mod",
+        "rust/**",
+        "scripts/**",
+        "README.md",
+        ".claude/team-org.json"
+      ],
+      "verify_cmd": "cd nim && /Users/pasitnusso/.nimble/bin/nim check --hints:off src/server_decorator.nim",
+      "model_tier": "standard"
+    }
+  ],
+  "integrator": {
+    "role": "Release & Build Integrator",
+    "owns": [
+      "package.json",
+      "README.md",
+      "CLAUDE.md",
+      "AGENTS.md",
+      "GEMINI.md",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "DECISIONS.md",
+      "MIGRATION.md",
+      "LICENSE",
+      "handoff.md",
+      "plan.md",
+      "scripts/**",
+      ".github/**",
+      ".claude/**",
+      "docs/**",
+      "website/**",
+      "examples/**",
+      "research/**",
+      ".gitignore",
+      ".ignore",
+      ".npmrc",
+      ".release.json",
+      ".mcp.json",
+      "opencode.json",
+      ".cursor/**",
+      ".gemini/**",
+      ".kiro/**",
+      ".windsurf/**"
+    ],
+    "build_cmd": "bash scripts/precheck.sh"
+  },
+  "falsifiers": [
+    {
+      "id": "code-falsifier",
+      "kind": "aios-review-chain",
+      "gate_cmd": "bash scripts/precheck.sh",
+      "model_tier": "pro",
+      "veto": true
+    }
+  ],
+  "known_traps": [
+    "Omit PSRW_GATE_SLOTS so gate_lock.py auto-clamps under host swap pressure",
+    "Go coverage must match on Go 1.22 (CI, go.mod floor) and the local toolchain: check with GOTOOLCHAIN=go1.22.12 go test -cover ./go/core/ before trusting a local 100%",
+    "precheck.sh runs a frozen pnpm install before the Node stage; never create package-lock.json or yarn.lock",
+    "contracts/ changes need VERSION + CHANGELOG + _contract.ts + _contract.py in the same PR; entity-spec.cases.json changes must pass both gen-zod and gen_pydantic",
+    "Bump versions only via scripts/bump-version.sh (Node, Python, Go adapters, Nim, Rust lockstep)",
+    "go/adapter/gin and go/adapter/pgxlock are nested modules: go test ./go/... from the root does not cover them",
+    "Nim 2.2.12 lives at ~/.nimble/bin, not on PATH; never commit nimble.lock",
+    "contracts-interop verify_cmd only checks the Go producers against contracts/fixtures (~4s); the full ajv schema pass (bash contracts/scripts/validate.sh, ~65s) runs in scripts/integration.sh"
+  ]
+}

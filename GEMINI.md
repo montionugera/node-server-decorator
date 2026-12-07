@@ -1,3 +1,8 @@
+## Wave Team
+
+- `.claude/team-org.json` defines MECE lane ownership (contracts-interop, node, python, go, rust, nim + integrator), fast scoped `verify_cmd`s, and the `bash scripts/precheck.sh` falsifier (`wave-team`).
+- Validate org changes with `python3 ~/.claude/skills/wave-team/scripts/validate_org.py validate --repo-root . .claude/team-org.json`.
+
 <!-- graft:start -->
 ## Graft — repo context graph
 
