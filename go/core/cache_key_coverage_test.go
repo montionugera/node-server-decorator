@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -243,4 +244,52 @@ func TestStableStringifyNilInterfaceMapKey(t *testing.T) {
 	if got != want {
 		t.Errorf("stableStringify(map with nil key) = %s, want %s", got, want)
 	}
+}
+
+type ckCovStructFloats struct {
+	F64 float64            `json:"f64"`
+	F32 float32            `json:"f32"`
+	In  ckCovNaNHolder     `json:"in"`
+	Ptr *float64           `json:"ptr"`
+	Map map[string]float64 `json:"map"`
+	Sl  []float64          `json:"sl"`
+	Num json.Number        `json:"num"`
+}
+
+func TestBuildCacheKeyERejectsNonFiniteStructFields(t *testing.T) {
+	nan := math.NaN()
+	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		cases := map[string]ckCovStructFloats{
+			"float64":       {F64: v},
+			"float32":       {F32: float32(v)},
+			"nested struct": {In: ckCovNaNHolder{F: v}},
+			"pointer":       {Ptr: &v},
+			"map":           {Map: map[string]float64{"a": v}},
+			"slice":         {Sl: []float64{1, v}},
+		}
+		for name, arg := range cases {
+			t.Run(fmt.Sprintf("%s %v", name, v), func(t *testing.T) {
+				if _, err := BuildCacheKeyE("Q", []any{arg}, nil); !errors.Is(err, ErrNonFiniteCacheArg) {
+					t.Fatalf("err = %v, want ErrNonFiniteCacheArg", err)
+				}
+			})
+		}
+	}
+	for _, tok := range []string{"NaN", "+Inf", "-Inf"} {
+		t.Run("json.Number "+tok, func(t *testing.T) {
+			if _, err := BuildCacheKeyE("Q", []any{ckCovStructFloats{Num: json.Number(tok)}}, nil); !errors.Is(err, ErrNonFiniteCacheArg) {
+				t.Fatalf("err = %v, want ErrNonFiniteCacheArg", err)
+			}
+		})
+	}
+	t.Run("pointer to struct", func(t *testing.T) {
+		if _, err := BuildCacheKeyE("Q", []any{&ckCovStructFloats{Ptr: &nan}}, nil); !errors.Is(err, ErrNonFiniteCacheArg) {
+			t.Fatalf("err = %v, want ErrNonFiniteCacheArg", err)
+		}
+	})
+	t.Run("finite struct still keys", func(t *testing.T) {
+		if _, err := BuildCacheKeyE("Q", []any{ckCovStructFloats{F64: 1.5, Num: "2"}}, nil); err != nil {
+			t.Fatalf("err = %v, want nil", err)
+		}
+	})
 }
