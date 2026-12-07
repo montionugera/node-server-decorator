@@ -79,7 +79,7 @@
         "README.md",
         ".claude/team-org.json"
       ],
-      "verify_cmd": "go vet ./go/core/... && go test ./go/core/...",
+      "verify_cmd": "go vet ./go/... && go test ./go/core/...",
       "model_tier": "standard"
     },
     {

@@ -293,3 +293,30 @@ func TestBuildCacheKeyERejectsNonFiniteStructFields(t *testing.T) {
 		}
 	})
 }
+
+type ckCovNaNMarshaler struct{}
+
+func (ckCovNaNMarshaler) MarshalJSON() ([]byte, error) { return json.Marshal(math.NaN()) }
+
+type ckCovDeep struct {
+	F    float64 `json:"f"`
+	Next any     `json:"next"`
+}
+
+func TestBuildCacheKeyERejectsNonFiniteBeyondTheWalk(t *testing.T) {
+	deep := ckCovDeep{F: math.NaN()}
+	for i := 0; i < 70; i++ {
+		deep = ckCovDeep{F: 1, Next: deep}
+	}
+	cases := map[string]any{
+		"custom MarshalJSON NaN": struct{ M ckCovNaNMarshaler }{},
+		"nested past depth cap":  deep,
+	}
+	for name, arg := range cases {
+		t.Run(name, func(t *testing.T) {
+			if _, err := BuildCacheKeyE("Q", []any{arg}, nil); !errors.Is(err, ErrNonFiniteCacheArg) {
+				t.Fatalf("err = %v, want ErrNonFiniteCacheArg", err)
+			}
+		})
+	}
+}

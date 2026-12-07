@@ -285,9 +285,14 @@ func stableStringify(v any) string {
 		return "{" + strings.Join(parts, ",") + "}"
 	case reflect.Struct:
 		data, err := json.Marshal(v)
+		// Str, not Value: Go 1.27 leaves UnsupportedValueError.Value zero. This catches values the
+		// walk below cannot reach (custom MarshalJSON output, nesting past its depth cap).
+		var unsupported *json.UnsupportedValueError
+		if errors.As(err, &unsupported) {
+			finiteNumber(json.Number(unsupported.Str))
+		}
 		if err != nil {
-			// A non-finite float or json.Number field fails Marshal, and fmt.Sprint below would hide it.
-			// Walk the value instead of reading the error: Go 1.27 leaves UnsupportedValueError.Value zero.
+			// e.g. a json.Number("NaN") field: Marshal fails, and fmt.Sprint below would hide it.
 			rejectNonFiniteNumbers(rv, 0)
 		}
 		if err == nil {
