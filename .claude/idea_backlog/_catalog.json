@@ -204,7 +204,9 @@
     "id": "I-034",
     "title": "Delete stray plain SLACK_WEBHOOK_URL repo variable (secret exists)",
     "created_at": "2026-10-11T05:58:49.784689+00:00",
-    "promoted_to": null
+    "promoted_to": null,
+    "closed_at": "2026-12-07",
+    "resolution": "closed: plain repo variable deleted by Patty 2026-12-07; secret intact; no feature"
   },
   {
     "id": "I-035",

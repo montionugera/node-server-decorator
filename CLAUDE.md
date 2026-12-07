@@ -12,6 +12,8 @@ A fourth lane, **Nim** (`nim/`, nimble package `server_decorator`, Nim 2.2.12), 
 
 **Before changing anything non-trivial, read `DECISIONS.md`** — it holds the 12 locked decisions (plus D-A…D-D, N1…N4) that constrain the design. Revisit any item only via a new ADR under `docs/adr/`.
 
+**Wave team:** `.claude/team-org.json` holds the `wave-team` lane contract (one lane per language plus contracts-interop, integrator owns root/scripts/.github/.claude/docs); validate with `python3 ~/.claude/skills/wave-team/scripts/validate_org.py validate --repo-root . .claude/team-org.json`.
+
 ## High-level architecture
 
 Three layers, in dependency order:
