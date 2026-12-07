@@ -509,5 +509,14 @@
     "claimed_at": "2026-11-30T06:49:01.576159+00:00",
     "shipped_at": "2026-11-30T07:12:07.892097+00:00",
     "shipped_sha": "ddcedb86238e5ce40c781e67f7caa9a354e6c45c"
+  },
+  {
+    "id": "F-042",
+    "title": "Go 1.27: go/core stableStringify misses non-finite floats inside structs (cache_key.go:290 unreached, coverage gate 99.8% locally; CI on go 1.22 is 100%)",
+    "from_idea": "I-045",
+    "created_at": "2026-12-07T14:47:33.600991+00:00",
+    "claimed_by": null,
+    "status": "open",
+    "release_version": null
   }
 ]
