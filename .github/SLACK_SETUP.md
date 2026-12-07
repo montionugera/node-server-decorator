@@ -1,5 +1,7 @@
 # Slack Notifications Setup
 
+> **Not wired:** no workflow in `.github/workflows/` reads `secrets.SLACK_WEBHOOK_URL` yet. Keep it a secret; never a plain repository variable (I-034).
+
 This guide explains how to set up Slack notifications for the server-decorator library releases.
 
 ## 🔧 Prerequisites
