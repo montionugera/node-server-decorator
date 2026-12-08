@@ -12,6 +12,8 @@ A fourth lane, **Nim** (`nim/`, nimble package `server_decorator`, Nim 2.2.12), 
 
 **Before changing anything non-trivial, read `DECISIONS.md`** — it holds the 12 locked decisions (plus D-A…D-D, N1…N4) that constrain the design. Revisit any item only via a new ADR under `docs/adr/`.
 
+**Wave team:** `.claude/team-org.json` holds the `wave-team` lane contract (one lane per language plus contracts-interop, integrator owns root/scripts/.github/.claude/docs); validate with `python3 ~/.claude/skills/wave-team/scripts/validate_org.py validate --repo-root . .claude/team-org.json`.
+
 ## High-level architecture
 
 Three layers, in dependency order:
@@ -34,7 +36,7 @@ Node lives at `node/packages/core` under a pnpm workspace rooted at `node/`; Pyt
 
 | Task | Command |
 |------|---------|
-| Node unit tests + coverage gate (fast) | `cd node && pnpm -r test:unit` (each package's `jest.config.js` holds a `coverageThreshold` on lines: core 98, entity 97, gen-zod 100, gen-openapi 100; plain `test` and `test:e2e` collect no coverage) |
+| Node unit tests + coverage gate (fast) | `cd node && pnpm -r test:unit` (each package's `jest.config.js` holds a `coverageThreshold` on lines: core 98, entity 97, gen-zod 100, gen-openapi 100, signal 99; plain `test` and `test:e2e` collect no coverage) |
 | Node e2e (needs Docker) | `cd node && pnpm -r test:e2e` |
 | Backend-specific e2e | `cd node && pnpm -r test:e2e:redis` / `:rabbitmq` / `:kafka` |
 | Single Jest test file | `cd node/packages/core && pnpm test -- --testPathPattern=cache.spec` |

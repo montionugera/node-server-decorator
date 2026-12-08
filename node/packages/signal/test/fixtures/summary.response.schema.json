@@ -1,0 +1,94 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "arms": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "conversions": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exposures": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rate": {
+            "type": "number"
+          },
+          "variant": {
+            "type": "string"
+          }
+        },
+        "required": ["variant", "exposures", "conversions", "rate"],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "computed_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "experiment": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "rules_version": {
+      "type": "string"
+    },
+    "srm": {
+      "additionalProperties": false,
+      "properties": {
+        "chi2": {
+          "type": "number"
+        },
+        "flag": {
+          "type": "boolean"
+        },
+        "p_value": {
+          "type": "number"
+        }
+      },
+      "required": ["chi2", "p_value", "flag"],
+      "type": "object"
+    },
+    "status": {
+      "enum": ["insufficient_sample", "invalid_srm", "running", "ready"],
+      "type": "string"
+    },
+    "test": {
+      "additionalProperties": false,
+      "properties": {
+        "ci95": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "diff": {
+          "type": "number"
+        },
+        "lift": {
+          "type": ["number", "null"]
+        },
+        "p_value": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      },
+      "required": ["z", "p_value", "diff", "ci95", "lift"],
+      "type": "object"
+    },
+    "warning": {
+      "type": "string"
+    }
+  },
+  "required": ["experiment", "status", "metric", "srm", "arms", "test", "warning", "computed_at", "rules_version"],
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://signal.joymify.com/contracts/v1/summary.response.schema.json"
+}

@@ -1,0 +1,434 @@
+{
+  "formula": "bucket = xxh64(utf8(subject + \":\" + flag), seed = 0) % 10000; variant = first variant whose cumulative weight > bucket when bucket < rollout, else default; subject_kind none or empty subject -> default",
+  "flags": [
+    {
+      "key": "landing_hero_v2",
+      "default": "control",
+      "rollout": 10000,
+      "variants": [
+        {
+          "key": "control",
+          "weight": 5000
+        },
+        {
+          "key": "b",
+          "weight": 5000
+        }
+      ]
+    },
+    {
+      "key": "pricing_copy",
+      "default": "a",
+      "rollout": 10000,
+      "variants": [
+        {
+          "key": "a",
+          "weight": 2000
+        },
+        {
+          "key": "b",
+          "weight": 3000
+        },
+        {
+          "key": "c",
+          "weight": 5000
+        }
+      ]
+    },
+    {
+      "key": "half_rollout",
+      "default": "off",
+      "rollout": 5000,
+      "variants": [
+        {
+          "key": "on",
+          "weight": 10000
+        },
+        {
+          "key": "off",
+          "weight": 0
+        }
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "subject": "u_1",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 1702,
+      "variant": "control"
+    },
+    {
+      "subject": "u_2",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 2364,
+      "variant": "control"
+    },
+    {
+      "subject": "u_123",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 5751,
+      "variant": "b"
+    },
+    {
+      "subject": "u_999",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 64,
+      "variant": "control"
+    },
+    {
+      "subject": "a_0193a0b1",
+      "subject_kind": "anon",
+      "flag": "landing_hero_v2",
+      "bucket": 1809,
+      "variant": "control"
+    },
+    {
+      "subject": "a_zz",
+      "subject_kind": "anon",
+      "flag": "landing_hero_v2",
+      "bucket": 7081,
+      "variant": "b"
+    },
+    {
+      "subject": "ab",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 6850,
+      "variant": "b"
+    },
+    {
+      "subject": "a",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 112,
+      "variant": "control"
+    },
+    {
+      "subject": "",
+      "subject_kind": "none",
+      "flag": "landing_hero_v2",
+      "bucket": 1337,
+      "variant": "control"
+    },
+    {
+      "subject": "ü_unicode",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 5668,
+      "variant": "b"
+    },
+    {
+      "subject": "u_42",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 2456,
+      "variant": "control"
+    },
+    {
+      "subject": "user:colon",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 569,
+      "variant": "control"
+    },
+    {
+      "subject": "a_018f",
+      "subject_kind": "anon",
+      "flag": "landing_hero_v2",
+      "bucket": 8955,
+      "variant": "b"
+    },
+    {
+      "subject": "u_7",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 3408,
+      "variant": "control"
+    },
+    {
+      "subject": "u_100000",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 3988,
+      "variant": "control"
+    },
+    {
+      "subject": "a_x9",
+      "subject_kind": "anon",
+      "flag": "landing_hero_v2",
+      "bucket": 6150,
+      "variant": "b"
+    },
+    {
+      "subject": "u_abc",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 5453,
+      "variant": "b"
+    },
+    {
+      "subject": "u_def",
+      "subject_kind": "user",
+      "flag": "landing_hero_v2",
+      "bucket": 8419,
+      "variant": "b"
+    },
+    {
+      "subject": "u_1",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 5230,
+      "variant": "c"
+    },
+    {
+      "subject": "u_2",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 4909,
+      "variant": "b"
+    },
+    {
+      "subject": "u_123",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 3508,
+      "variant": "b"
+    },
+    {
+      "subject": "u_999",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 8229,
+      "variant": "c"
+    },
+    {
+      "subject": "a_0193a0b1",
+      "subject_kind": "anon",
+      "flag": "pricing_copy",
+      "bucket": 4493,
+      "variant": "b"
+    },
+    {
+      "subject": "a_zz",
+      "subject_kind": "anon",
+      "flag": "pricing_copy",
+      "bucket": 5229,
+      "variant": "c"
+    },
+    {
+      "subject": "ab",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 67,
+      "variant": "a"
+    },
+    {
+      "subject": "a",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 2947,
+      "variant": "b"
+    },
+    {
+      "subject": "",
+      "subject_kind": "none",
+      "flag": "pricing_copy",
+      "bucket": 7991,
+      "variant": "a"
+    },
+    {
+      "subject": "ü_unicode",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 9939,
+      "variant": "c"
+    },
+    {
+      "subject": "u_42",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 6952,
+      "variant": "c"
+    },
+    {
+      "subject": "user:colon",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 6720,
+      "variant": "c"
+    },
+    {
+      "subject": "a_018f",
+      "subject_kind": "anon",
+      "flag": "pricing_copy",
+      "bucket": 663,
+      "variant": "a"
+    },
+    {
+      "subject": "u_7",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 9658,
+      "variant": "c"
+    },
+    {
+      "subject": "u_100000",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 9191,
+      "variant": "c"
+    },
+    {
+      "subject": "a_x9",
+      "subject_kind": "anon",
+      "flag": "pricing_copy",
+      "bucket": 4968,
+      "variant": "b"
+    },
+    {
+      "subject": "u_abc",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 5917,
+      "variant": "c"
+    },
+    {
+      "subject": "u_def",
+      "subject_kind": "user",
+      "flag": "pricing_copy",
+      "bucket": 7571,
+      "variant": "c"
+    },
+    {
+      "subject": "u_1",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 8863,
+      "variant": "off"
+    },
+    {
+      "subject": "u_2",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 8752,
+      "variant": "off"
+    },
+    {
+      "subject": "u_123",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 7981,
+      "variant": "off"
+    },
+    {
+      "subject": "u_999",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 2220,
+      "variant": "on"
+    },
+    {
+      "subject": "a_0193a0b1",
+      "subject_kind": "anon",
+      "flag": "half_rollout",
+      "bucket": 9113,
+      "variant": "off"
+    },
+    {
+      "subject": "a_zz",
+      "subject_kind": "anon",
+      "flag": "half_rollout",
+      "bucket": 7974,
+      "variant": "off"
+    },
+    {
+      "subject": "ab",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 711,
+      "variant": "on"
+    },
+    {
+      "subject": "a",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 721,
+      "variant": "on"
+    },
+    {
+      "subject": "",
+      "subject_kind": "none",
+      "flag": "half_rollout",
+      "bucket": 5,
+      "variant": "off"
+    },
+    {
+      "subject": "ü_unicode",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 7786,
+      "variant": "off"
+    },
+    {
+      "subject": "u_42",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 8715,
+      "variant": "off"
+    },
+    {
+      "subject": "user:colon",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 17,
+      "variant": "on"
+    },
+    {
+      "subject": "a_018f",
+      "subject_kind": "anon",
+      "flag": "half_rollout",
+      "bucket": 7889,
+      "variant": "off"
+    },
+    {
+      "subject": "u_7",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 8232,
+      "variant": "off"
+    },
+    {
+      "subject": "u_100000",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 1198,
+      "variant": "on"
+    },
+    {
+      "subject": "a_x9",
+      "subject_kind": "anon",
+      "flag": "half_rollout",
+      "bucket": 5389,
+      "variant": "off"
+    },
+    {
+      "subject": "u_abc",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 6499,
+      "variant": "off"
+    },
+    {
+      "subject": "u_def",
+      "subject_kind": "user",
+      "flag": "half_rollout",
+      "bucket": 878,
+      "variant": "on"
+    }
+  ]
+}

@@ -1,0 +1,584 @@
+{
+  "components": {
+    "schemas": {
+      "EventBatchCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "pattern": "^[a-z][a-z0-9-]{1,63}$", "type": "string" },
+          "consent": { "enum": ["granted", "denied", "unknown"], "type": "string" },
+          "events": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "event_id": {
+                  "description": "client-generated UUIDv7",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type": "string"
+                },
+                "name": { "pattern": "^([a-z][a-z0-9_]{1,63}|\\$exposure)$", "type": "string" },
+                "occurred_at": { "format": "date-time", "type": "string" },
+                "path": {
+                  "description": "route template; query and fragment are stripped",
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                "props": {
+                  "additionalProperties": false,
+                  "description": "free-form map: flat, at most 20 keys, string values capped at 256 chars",
+                  "properties": {},
+                  "type": "object"
+                },
+                "subject": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "anon_id": { "maxLength": 128, "minLength": 1, "type": "string" },
+                    "user_id": { "maxLength": 128, "minLength": 1, "type": "string" }
+                  },
+                  "type": "object"
+                },
+                "utm": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "campaign": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "content": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "medium": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "source": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "term": { "maxLength": 256, "minLength": 1, "type": "string" }
+                  },
+                  "type": "object"
+                }
+              },
+              "required": ["event_id", "name", "occurred_at"],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sent_at": { "format": "date-time", "type": "string" }
+        },
+        "required": ["app", "consent", "events"],
+        "type": "object"
+      },
+      "EventBatchListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": { "items": { "$ref": "#/components/schemas/EventBatchRead" }, "type": "array" },
+          "limit": { "maximum": 100, "minimum": 1, "type": "integer" },
+          "offset": { "minimum": 0, "type": "integer" },
+          "total": { "minimum": 0, "type": "integer" }
+        },
+        "required": ["items", "total", "limit", "offset"],
+        "type": "object"
+      },
+      "EventBatchRead": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "pattern": "^[a-z][a-z0-9-]{1,63}$", "type": "string" },
+          "consent": { "enum": ["granted", "denied", "unknown"], "type": "string" },
+          "events": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "event_id": {
+                  "description": "client-generated UUIDv7",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type": "string"
+                },
+                "name": { "pattern": "^([a-z][a-z0-9_]{1,63}|\\$exposure)$", "type": "string" },
+                "occurred_at": { "format": "date-time", "type": "string" },
+                "path": {
+                  "description": "route template; query and fragment are stripped",
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                "props": {
+                  "additionalProperties": false,
+                  "description": "free-form map: flat, at most 20 keys, string values capped at 256 chars",
+                  "properties": {},
+                  "type": "object"
+                },
+                "subject": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "anon_id": { "maxLength": 128, "minLength": 1, "type": "string" },
+                    "user_id": { "maxLength": 128, "minLength": 1, "type": "string" }
+                  },
+                  "type": "object"
+                },
+                "utm": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "campaign": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "content": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "medium": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "source": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "term": { "maxLength": 256, "minLength": 1, "type": "string" }
+                  },
+                  "type": "object"
+                }
+              },
+              "required": ["event_id", "name", "occurred_at"],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sent_at": { "format": "date-time", "type": "string" }
+        },
+        "required": ["app", "consent", "events"],
+        "type": "object"
+      },
+      "EventBatchUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "pattern": "^[a-z][a-z0-9-]{1,63}$", "type": "string" },
+          "consent": { "enum": ["granted", "denied", "unknown"], "type": "string" },
+          "events": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "event_id": {
+                  "description": "client-generated UUIDv7",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type": "string"
+                },
+                "name": { "pattern": "^([a-z][a-z0-9_]{1,63}|\\$exposure)$", "type": "string" },
+                "occurred_at": { "format": "date-time", "type": "string" },
+                "path": {
+                  "description": "route template; query and fragment are stripped",
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                "props": {
+                  "additionalProperties": false,
+                  "description": "free-form map: flat, at most 20 keys, string values capped at 256 chars",
+                  "properties": {},
+                  "type": "object"
+                },
+                "subject": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "anon_id": { "maxLength": 128, "minLength": 1, "type": "string" },
+                    "user_id": { "maxLength": 128, "minLength": 1, "type": "string" }
+                  },
+                  "type": "object"
+                },
+                "utm": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "campaign": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "content": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "medium": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "source": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "term": { "maxLength": 256, "minLength": 1, "type": "string" }
+                  },
+                  "type": "object"
+                }
+              },
+              "required": ["event_id", "name", "occurred_at"],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sent_at": { "format": "date-time", "type": "string" }
+        },
+        "type": "object"
+      },
+      "ExperimentSummaryCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "conversions": { "minimum": 0, "type": "integer" },
+                "exposures": { "minimum": 0, "type": "integer" },
+                "rate": { "type": "number" },
+                "variant": { "type": "string" }
+              },
+              "required": ["variant", "exposures", "conversions", "rate"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "computed_at": { "format": "date-time", "type": "string" },
+          "experiment": { "type": "string" },
+          "metric": { "type": "string" },
+          "rules_version": { "type": "string" },
+          "srm": {
+            "additionalProperties": false,
+            "properties": {
+              "chi2": { "type": "number" },
+              "flag": { "type": "boolean" },
+              "p_value": { "type": "number" }
+            },
+            "required": ["chi2", "p_value", "flag"],
+            "type": "object"
+          },
+          "status": { "enum": ["insufficient_sample", "invalid_srm", "running", "ready"], "type": "string" },
+          "test": {
+            "additionalProperties": false,
+            "properties": {
+              "ci95": { "items": { "type": "number" }, "type": "array" },
+              "diff": { "type": "number" },
+              "lift": { "type": ["number", "null"] },
+              "p_value": { "type": "number" },
+              "z": { "type": "number" }
+            },
+            "required": ["z", "p_value", "diff", "ci95", "lift"],
+            "type": "object"
+          },
+          "warning": { "type": "string" }
+        },
+        "required": [
+          "experiment",
+          "status",
+          "metric",
+          "srm",
+          "arms",
+          "test",
+          "warning",
+          "computed_at",
+          "rules_version"
+        ],
+        "type": "object"
+      },
+      "ExperimentSummaryListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": { "items": { "$ref": "#/components/schemas/ExperimentSummaryRead" }, "type": "array" },
+          "limit": { "maximum": 100, "minimum": 1, "type": "integer" },
+          "offset": { "minimum": 0, "type": "integer" },
+          "total": { "minimum": 0, "type": "integer" }
+        },
+        "required": ["items", "total", "limit", "offset"],
+        "type": "object"
+      },
+      "ExperimentSummaryRead": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "conversions": { "minimum": 0, "type": "integer" },
+                "exposures": { "minimum": 0, "type": "integer" },
+                "rate": { "type": "number" },
+                "variant": { "type": "string" }
+              },
+              "required": ["variant", "exposures", "conversions", "rate"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "computed_at": { "format": "date-time", "type": "string" },
+          "experiment": { "type": "string" },
+          "metric": { "type": "string" },
+          "rules_version": { "type": "string" },
+          "srm": {
+            "additionalProperties": false,
+            "properties": {
+              "chi2": { "type": "number" },
+              "flag": { "type": "boolean" },
+              "p_value": { "type": "number" }
+            },
+            "required": ["chi2", "p_value", "flag"],
+            "type": "object"
+          },
+          "status": { "enum": ["insufficient_sample", "invalid_srm", "running", "ready"], "type": "string" },
+          "test": {
+            "additionalProperties": false,
+            "properties": {
+              "ci95": { "items": { "type": "number" }, "type": "array" },
+              "diff": { "type": "number" },
+              "lift": { "type": ["number", "null"] },
+              "p_value": { "type": "number" },
+              "z": { "type": "number" }
+            },
+            "required": ["z", "p_value", "diff", "ci95", "lift"],
+            "type": "object"
+          },
+          "warning": { "type": "string" }
+        },
+        "required": [
+          "experiment",
+          "status",
+          "metric",
+          "srm",
+          "arms",
+          "test",
+          "warning",
+          "computed_at",
+          "rules_version"
+        ],
+        "type": "object"
+      },
+      "ExperimentSummaryUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "conversions": { "minimum": 0, "type": "integer" },
+                "exposures": { "minimum": 0, "type": "integer" },
+                "rate": { "type": "number" },
+                "variant": { "type": "string" }
+              },
+              "required": ["variant", "exposures", "conversions", "rate"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "computed_at": { "format": "date-time", "type": "string" },
+          "experiment": { "type": "string" },
+          "metric": { "type": "string" },
+          "rules_version": { "type": "string" },
+          "srm": {
+            "additionalProperties": false,
+            "properties": {
+              "chi2": { "type": "number" },
+              "flag": { "type": "boolean" },
+              "p_value": { "type": "number" }
+            },
+            "required": ["chi2", "p_value", "flag"],
+            "type": "object"
+          },
+          "status": { "enum": ["insufficient_sample", "invalid_srm", "running", "ready"], "type": "string" },
+          "test": {
+            "additionalProperties": false,
+            "properties": {
+              "ci95": { "items": { "type": "number" }, "type": "array" },
+              "diff": { "type": "number" },
+              "lift": { "type": ["number", "null"] },
+              "p_value": { "type": "number" },
+              "z": { "type": "number" }
+            },
+            "required": ["z", "p_value", "diff", "ci95", "lift"],
+            "type": "object"
+          },
+          "warning": { "type": "string" }
+        },
+        "type": "object"
+      },
+      "ExposureCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "type": "string" },
+          "experiment_key": { "type": "string" },
+          "first_seen_at": { "format": "date-time", "type": "string" },
+          "subject_id": { "type": "string" },
+          "variant": { "type": "string" }
+        },
+        "required": ["experiment_key", "subject_id", "variant", "app", "first_seen_at"],
+        "type": "object"
+      },
+      "ExposureListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": { "items": { "$ref": "#/components/schemas/ExposureRead" }, "type": "array" },
+          "limit": { "maximum": 100, "minimum": 1, "type": "integer" },
+          "offset": { "minimum": 0, "type": "integer" },
+          "total": { "minimum": 0, "type": "integer" }
+        },
+        "required": ["items", "total", "limit", "offset"],
+        "type": "object"
+      },
+      "ExposureRead": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "type": "string" },
+          "experiment_key": { "type": "string" },
+          "first_seen_at": { "format": "date-time", "type": "string" },
+          "subject_id": { "type": "string" },
+          "variant": { "type": "string" }
+        },
+        "required": ["experiment_key", "subject_id", "variant", "app", "first_seen_at"],
+        "type": "object"
+      },
+      "ExposureUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "type": "string" },
+          "experiment_key": { "type": "string" },
+          "first_seen_at": { "format": "date-time", "type": "string" },
+          "subject_id": { "type": "string" },
+          "variant": { "type": "string" }
+        },
+        "type": "object"
+      },
+      "FlagEvaluationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "type": "string" },
+          "flags": {
+            "additionalProperties": false,
+            "description": "free-form map: flag key -> {variant: string, value: string}",
+            "properties": {},
+            "type": "object"
+          },
+          "rules_version": { "type": "string" },
+          "ttl": { "minimum": 0, "type": "integer" }
+        },
+        "required": ["app", "rules_version", "ttl", "flags"],
+        "type": "object"
+      },
+      "FlagEvaluationListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": { "items": { "$ref": "#/components/schemas/FlagEvaluationRead" }, "type": "array" },
+          "limit": { "maximum": 100, "minimum": 1, "type": "integer" },
+          "offset": { "minimum": 0, "type": "integer" },
+          "total": { "minimum": 0, "type": "integer" }
+        },
+        "required": ["items", "total", "limit", "offset"],
+        "type": "object"
+      },
+      "FlagEvaluationRead": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "type": "string" },
+          "flags": {
+            "additionalProperties": false,
+            "description": "free-form map: flag key -> {variant: string, value: string}",
+            "properties": {},
+            "type": "object"
+          },
+          "rules_version": { "type": "string" },
+          "ttl": { "minimum": 0, "type": "integer" }
+        },
+        "required": ["app", "rules_version", "ttl", "flags"],
+        "type": "object"
+      },
+      "FlagEvaluationUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "app": { "type": "string" },
+          "flags": {
+            "additionalProperties": false,
+            "description": "free-form map: flag key -> {variant: string, value: string}",
+            "properties": {},
+            "type": "object"
+          },
+          "rules_version": { "type": "string" },
+          "ttl": { "minimum": 0, "type": "integer" }
+        },
+        "type": "object"
+      },
+      "Problem": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": { "type": "string" },
+          "instance": { "format": "uri", "type": "string" },
+          "status": { "type": "integer" },
+          "title": { "type": "string" },
+          "type": { "format": "uri", "type": "string" }
+        },
+        "required": ["type", "title", "status"],
+        "type": "object"
+      },
+      "ValidationProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": { "type": "string" },
+          "fields": { "items": { "type": "string" }, "type": "array" },
+          "instance": { "format": "uri", "type": "string" },
+          "status": { "type": "integer" },
+          "title": { "type": "string" },
+          "type": { "format": "uri", "type": "string" }
+        },
+        "required": ["type", "title", "status", "fields"],
+        "type": "object"
+      }
+    }
+  },
+  "info": { "title": "server-decorator API", "version": "1.0.0" },
+  "openapi": "3.1.0",
+  "paths": {
+    "/internal/exposures": {
+      "get": {
+        "operationId": "listExposure",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": { "default": 20, "maximum": 100, "minimum": 1, "type": "integer" }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": { "default": 0, "minimum": 0, "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ExposureListResponse" } } },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "post": {
+        "operationId": "createEventBatch",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EventBatchCreate" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EventBatchRead" } } },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ValidationProblem" } }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/v1/experiments/summary/{experiment}": {
+      "get": {
+        "operationId": "getExperimentSummary",
+        "parameters": [{ "in": "path", "name": "experiment", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ExperimentSummaryRead" } } },
+            "description": "OK"
+          },
+          "404": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/v1/flags/{app}": {
+      "get": {
+        "operationId": "getFlagEvaluation",
+        "parameters": [{ "in": "path", "name": "app", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FlagEvaluationRead" } } },
+            "description": "OK"
+          },
+          "404": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } },
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  }
+}
