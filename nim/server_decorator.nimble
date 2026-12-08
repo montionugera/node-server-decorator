@@ -1,4 +1,4 @@
-version       = "2.0.29"
+version       = "2.0.30"
 author        = "montionugera"
 description   = "server-decorator: entity IR + OpenAPI (Nim lane)"
 license       = "MIT"

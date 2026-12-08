@@ -1,15 +1,27 @@
 {
   "name": "@montionugera/joy-signal",
-  "version": "2.0.29",
+  "version": "2.0.30",
   "description": "joy-signal client: consent-gated events, SSR flags for SvelteKit, optional GA4 adapter.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./sveltekit": { "types": "./dist/sveltekit.d.ts", "default": "./dist/sveltekit.js" },
-    "./ga4": { "types": "./dist/ga4.d.ts", "default": "./dist/ga4.js" },
-    "./bucket": { "types": "./dist/bucket.d.ts", "default": "./dist/bucket.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./sveltekit": {
+      "types": "./dist/sveltekit.d.ts",
+      "default": "./dist/sveltekit.js"
+    },
+    "./ga4": {
+      "types": "./dist/ga4.d.ts",
+      "default": "./dist/ga4.js"
+    },
+    "./bucket": {
+      "types": "./dist/bucket.d.ts",
+      "default": "./dist/bucket.js"
+    }
   },
   "sideEffects": false,
   "files": [

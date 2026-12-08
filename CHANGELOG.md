@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.30 - 2026-12-08
+
+- chore(release): finalize 2.13 cleanup on main
+- release 2.14 (#26)
+
 ## 2.0.29 - 2026-11-15
 
 - chore(release): finalize 2.12 cleanup on main
