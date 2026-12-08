@@ -503,11 +503,12 @@
     "from_idea": "I-046",
     "created_at": "2026-11-30T06:48:44.844076+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "2.14",
     "claimed_at": "2026-11-30T06:49:01.576159+00:00",
     "shipped_at": "2026-11-30T07:12:07.892097+00:00",
-    "shipped_sha": "ddcedb86238e5ce40c781e67f7caa9a354e6c45c"
+    "shipped_sha": "ddcedb86238e5ce40c781e67f7caa9a354e6c45c",
+    "promoted_at": "2026-12-08T02:20:04.989885+00:00"
   },
   {
     "id": "F-042",
@@ -515,10 +516,11 @@
     "from_idea": "I-045",
     "created_at": "2026-12-07T14:47:33.600991+00:00",
     "claimed_by": "claude-a6c35399",
-    "status": "shipped",
+    "status": "promoted",
     "release_version": "2.14",
     "claimed_at": "2026-12-07T14:47:53.239317+00:00",
     "shipped_at": "2026-12-07T15:10:43.899321+00:00",
-    "shipped_sha": "15384237fc769ff36119a10dacf50fce4cb64c05"
+    "shipped_sha": "15384237fc769ff36119a10dacf50fce4cb64c05",
+    "promoted_at": "2026-12-08T02:20:08.125903+00:00"
   }
 ]
