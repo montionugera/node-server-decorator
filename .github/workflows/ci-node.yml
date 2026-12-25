@@ -25,7 +25,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     defaults:
       run:
         working-directory: node
@@ -44,8 +45,8 @@ jobs:
       - run: pnpm -r test:unit
 
   e2e:
-    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'run-e2e')
-    runs-on: ubuntu-latest
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'run-e2e'))
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     defaults:
       run:
         working-directory: node
@@ -64,8 +65,8 @@ jobs:
   publish:
     name: Bump & Publish (Node + Python)
     needs: [test]
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     outputs:
       tag: ${{ steps.tag.outputs.tag || steps.missing.outputs.tag }}
       action: ${{ steps.decide.outputs.action }}
@@ -311,8 +312,8 @@ jobs:
   smoke:
     name: Smoke-install Go + Nim at tag
     needs: [publish]
-    if: needs.publish.outputs.action != 'none'
-    runs-on: ubuntu-latest
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.publish.outputs.action != 'none'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     permissions:
       contents: read
     steps:
@@ -354,8 +355,8 @@ jobs:
   release:
     name: GitHub Release + docs archive
     needs: [publish]
-    if: needs.publish.outputs.action != 'none' || needs.publish.outputs.tag != ''
-    runs-on: ubuntu-latest
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (needs.publish.outputs.action != 'none' || needs.publish.outputs.tag != '')
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     permissions: { contents: write }
     env: { TAG: '${{ needs.publish.outputs.tag }}' }
     steps:
