@@ -41,7 +41,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -66,7 +67,8 @@ jobs:
       - name: Assert package version match (Node ↔ Python)
         run: bash scripts/check-versions.sh
   entity-parity:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

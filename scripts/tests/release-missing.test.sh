@@ -32,8 +32,8 @@ check "HEAD in no tag: nothing to check, no gh call" "$rc:$(cat "$GITHUB_OUTPUT"
 # Workflow wiring (real conditions, not copies).
 check "step runs only when the decision is none" "$(wf 'puts w["jobs"]["publish"]["steps"].find{|x|x["name"]=="Check the contained tag has its GitHub Release"}["if"]')" "steps.decide.outputs.action == 'none'"
 check "publish tag output falls back to the repaired tag" "$(wf 'puts w["jobs"]["publish"]["outputs"]["tag"]')" "\${{ steps.tag.outputs.tag || steps.missing.outputs.tag }}"
-check "release job runs for a release/repair OR a tag that lacks its Release" "$(wf 'puts w["jobs"]["release"]["if"]')" "needs.publish.outputs.action != 'none' || needs.publish.outputs.tag != ''"
-check "smoke job is still skipped on none" "$(wf 'puts w["jobs"]["smoke"]["if"]')" "needs.publish.outputs.action != 'none'"
+check "release job runs for a release/repair OR a tag that lacks its Release" "$(wf 'puts w["jobs"]["release"]["if"]')" "(github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (needs.publish.outputs.action != 'none' || needs.publish.outputs.tag != '')"
+check "smoke job is still skipped on none" "$(wf 'puts w["jobs"]["smoke"]["if"]')" "(github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.publish.outputs.action != 'none'"
 # Every publishing/bumping/tagging step in publish keeps a skip gate against none.
 check "no publish-job step except the none-only ones runs on none" "$(wf 'puts w["jobs"]["publish"]["steps"].select{|s| s["run"].to_s=~/publish|bump|git push|git tag|npm|cargo/ || s["uses"].to_s=~/pypi|crates|setup-uv/}.reject{|s| s["if"].to_s=~/action [!=]= .(none|release|repair)./ || s["if"].to_s=~/needs/}.map{|s|s["name"]||s["uses"]}.inspect')" "[]"
 exit "$fail"
