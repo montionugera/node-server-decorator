@@ -70,6 +70,18 @@ export {
   type ScopeAuthOptions,
 } from './middleware/scope-auth';
 
+// JWT Verification & #1229 Startup Secret Guard
+export {
+  PUBLIC_JWT_SECRET_DIGESTS,
+  isRefusedJwtSecret,
+  assertJwtSecret,
+  extractBearerToken,
+  verifyHs256Jwt,
+  JwtVerificationError,
+  type VerifyJwtOptions,
+  type JwtErrorCode,
+} from './auth/jwt';
+
 // Resilience Suite
 export { retry, type RetryOptions } from './decorators/retry';
 
