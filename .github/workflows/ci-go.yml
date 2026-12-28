@@ -1,6 +1,7 @@
 name: CI - Go
 
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['go/**', 'go.mod', 'go.sum', 'contracts/**', '.github/workflows/ci-go.yml']
   push:

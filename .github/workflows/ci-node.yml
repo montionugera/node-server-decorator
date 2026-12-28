@@ -60,6 +60,12 @@ jobs:
           cache: 'pnpm'
           cache-dependency-path: node/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # A fresh runner has an empty Docker daemon: pull here so downloads do not eat the tests' hook timeouts.
+      - name: Pre-pull test images
+        run: |
+          for image in redis:7-alpine rabbitmq:3-management rabbitmq:3-management-alpine confluentinc/cp-kafka:7.6.0; do
+            docker pull --quiet "$image"
+          done
       - run: pnpm -r test:e2e
 
   publish:
@@ -195,15 +201,19 @@ jobs:
       # ci-node.yml, environment blank or `pypi` to match this job,
       # "npm publish" allowed). Needs Node >= 22.14 and npm >= 11.5.1, hence
       # the second setup-node.
+      - name: Note skipped npmjs.com mirror
+        if: steps.decide.outputs.action != 'none' && runner.environment != 'github-hosted'
+        run: echo "::notice::npmjs.com mirror skipped - npm trusted publishing does not support self-hosted runners; GitHub Packages is the canonical registry."
+
       - name: Use Node 22 for npmjs.com trusted publishing
         uses: actions/setup-node@v6
-        if: steps.decide.outputs.action != 'none'
+        if: steps.decide.outputs.action != 'none' && runner.environment == 'github-hosted'
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Publish Node to npmjs.com
-        if: steps.decide.outputs.action != 'none'
+        if: steps.decide.outputs.action != 'none' && runner.environment == 'github-hosted'
         # Optional public mirror: a failure here must not block the PyPI
         # publish or the release tag below.
         continue-on-error: true
@@ -247,12 +257,18 @@ jobs:
         working-directory: python
         run: uv build --all-packages
 
+      # Trusted publishing (OIDC) through uv, so no Docker container action is needed on our runner.
+      # --check-url skips only files PyPI already holds byte-for-byte, which makes a repair run safe.
+      # PyPI and crates.io uploads cannot be taken back, so they need the repo variable
+      # PUBLISH_PUBLIC_REGISTRIES=true. Unset means GitHub Packages only.
+      - name: Note skipped public registries
+        if: steps.decide.outputs.action != 'none' && vars.PUBLISH_PUBLIC_REGISTRIES != 'true'
+        run: echo "::notice::PyPI and crates.io skipped - set repo variable PUBLISH_PUBLIC_REGISTRIES=true to publish there."
+
       - name: Publish Python to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        if: steps.decide.outputs.action != 'none'
-        with:
-          packages-dir: python/dist
-          skip-existing: ${{ steps.decide.outputs.action == 'repair' }}
+        if: steps.decide.outputs.action != 'none' && vars.PUBLISH_PUBLIC_REGISTRIES == 'true'
+        working-directory: python
+        run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/*
 
       # crates.io: a stored CARGO_REGISTRY_TOKEN wins when set (required for the very first
       # publish, because a trusted publisher can only be attached to a crate that already
@@ -261,12 +277,12 @@ jobs:
       # montionugera/node-server-decorator, workflow ci-node.yml, environment `pypi`).
       - name: Authenticate to crates.io (trusted publishing)
         id: crates-auth
-        if: steps.decide.outputs.action != 'none' && env.HAS_CARGO_REGISTRY_TOKEN != 'true'
+        if: steps.decide.outputs.action != 'none' && env.HAS_CARGO_REGISTRY_TOKEN != 'true' && vars.PUBLISH_PUBLIC_REGISTRIES == 'true'
         continue-on-error: true
         uses: rust-lang/crates-io-auth-action@v1
 
       - name: Publish Rust crates to crates.io
-        if: steps.decide.outputs.action != 'none'
+        if: steps.decide.outputs.action != 'none' && vars.PUBLISH_PUBLIC_REGISTRIES == 'true'
         # Same policy as the npmjs.com step: a failure here must not block the
         # release tag below.
         continue-on-error: true
