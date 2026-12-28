@@ -1,6 +1,7 @@
 name: CI - Nim
 
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['nim/**', 'contracts/**', '.github/workflows/ci-nim.yml']
   push:

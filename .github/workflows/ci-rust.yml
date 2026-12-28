@@ -1,6 +1,7 @@
 name: CI - Rust
 
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['rust/**', 'contracts/**', '.github/workflows/ci-rust.yml']
   push:

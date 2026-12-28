@@ -70,11 +70,22 @@ check "changelog: new entry sits between the header and the older entries" "$(se
 mkdir "$T/bin2"; printf '#!/bin/sh\necho "npm $*" >> "$LOG"\n[ "$1" = view ] && exit 1\nexit 0\n' > "$T/bin2/npm"; chmod +x "$T/bin2/npm"
 cd "$T/n" || exit 1; : > "$LOG"; PATH="$T/bin2:$PATH" step publish 'Publish Node to npmjs.com' >/dev/null 2>&1; rc=$?
 check "npmjs: failed registry lookup does not skip, both packages are published" "$rc:$(grep -c '^npm publish' "$LOG")" "0:2"
-# skip-existing is true only for a repair run (evaluates the YAML expression, simple == comparisons only).
-skip_for(){ ruby -ryaml -e 's=YAML.load_file(ARGV[0])["jobs"]["publish"]["steps"].find{|x|x["uses"].to_s.start_with?("pypa/gh-action-pypi-publish")} or abort "no pypi step"; e=s["with"]["skip-existing"][/\$\{\{(.*)\}\}/,1] or abort "no expr"; puts eval(e.sub("steps.decide.outputs.action", ARGV[1].inspect))' "$WF" "$1"; }
-check "skip-existing: true for repair" "$(skip_for repair)" "true"
-check "skip-existing: false for release" "$(skip_for release)" "false"
-check "skip-existing: false when the action is empty" "$(skip_for '')" "false"
+# PyPI upload goes through uv (OIDC, no Docker action); --check-url makes a repair run skip only identical files.
+printf '#!/bin/sh\necho "uv $*" >> "$LOG"\n' > "$T/bin/uv"; chmod +x "$T/bin/uv"
+mkdir -p "$T/py/dist"; : > "$T/py/dist/a.tar.gz"; : > "$LOG"; (cd "$T/py" && step publish 'Publish Python to PyPI'); rc=$?
+check "pypi: trusted publishing with identical-file skip over every built file" "$rc:$(cat "$LOG")" "0:uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/a.tar.gz"
+# npm trusted publishing only works on GitHub-hosted runners: the mirror is skipped with a notice elsewhere.
+if_of(){ ruby -ryaml -e 's=YAML.load_file(ARGV[0])["jobs"]["publish"]["steps"].find{|x|x["name"]==ARGV[1]} or abort "no step"; puts s["if"]' "$WF" "$1"; }
+check "npmjs: publish runs on GitHub-hosted only" "$(if_of 'Publish Node to npmjs.com')" "steps.decide.outputs.action != 'none' && runner.environment == 'github-hosted'"
+check "npmjs: other runners get a visible notice" "$(if_of 'Note skipped npmjs.com mirror')" "steps.decide.outputs.action != 'none' && runner.environment != 'github-hosted'"
+# Public registries (PyPI, crates.io) are irreversible: every upload step must be off unless the repo variable says so.
+public(){ ruby -ryaml -e 'st=YAML.load_file(ARGV[0])["jobs"]["publish"]["steps"].select{|x| x["run"].to_s =~ /uv publish|cargo publish/ || x["uses"].to_s =~ /pypi-publish|crates-io-auth/}; st.each{|s| e=s["if"].to_s.gsub("steps.decide.outputs.action", "release".inspect).gsub("env.HAS_CARGO_REGISTRY_TOKEN", "false".inspect).gsub("vars.PUBLISH_PUBLIC_REGISTRIES", ARGV[1].inspect); puts eval(e)}' "$WF" "$1" | tr '\n' ' '; }
+check "public registries: all three upload steps are off while the variable is unset" "$(public '')" "false false false "
+check "public registries: off for any value but true" "$(public 'false')" "false false false "
+check "public registries: on when the variable is true" "$(public 'true')" "true true true "
+wd=$(ruby -ryaml -e 'puts YAML.load_file(ARGV[0])["jobs"]["publish"]["steps"].find{|x|x["name"]=="Publish Python to PyPI"}["working-directory"]' "$WF")
+check "pypi: uploads from the python workspace" "$wd" "python"
+check "npmjs: Node 22 setup runs on GitHub-hosted only" "$(if_of 'Use Node 22 for npmjs.com trusted publishing')" "steps.decide.outputs.action != 'none' && runner.environment == 'github-hosted'"
 # action=none must reach no step that bumps, builds, publishes or tags, and must skip the smoke and release jobs.
 ungated=$(ruby -ryaml -e 'j=YAML.load_file(ARGV[0])["jobs"]; seen=false; bad=[]; j["publish"]["steps"].each{|s| seen||=(s["id"]=="decide"); next unless seen; next if s["id"]=="decide"; c=s["if"].to_s; bad<<(s["name"]||s["uses"]) unless c =~ /steps\.decide\.outputs\.action (!= |== )."(none|release)"?/ || c =~ /steps\.decide\.outputs\.action (!=|==) .(none|release)./}; puts bad.join(",")' "$WF")
 check "none: every publish step after decide is conditioned on the decided action" "$ungated" ""

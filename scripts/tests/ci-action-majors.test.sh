@@ -15,7 +15,6 @@ want astral-sh/setup-uv v7
 want actions/setup-node v6
 want rust-lang/crates-io-auth-action v1
 want jiro4989/setup-nim-action v2
-want pypa/gh-action-pypi-publish release/v1
 # setup-uv v5+ turns the cache on by default; the old v3 runs had none, so keep it off.
 n=$(grep -c 'astral-sh/setup-uv@' "$R"/.github/workflows/*.yml | awk -F: '{s+=$2} END{print s}')
 c=$(grep -A2 'astral-sh/setup-uv@' "$R"/.github/workflows/*.yml | grep -c 'enable-cache: false')
