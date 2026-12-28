@@ -265,7 +265,8 @@ func TestEarlierCallerCancellingDoesNotFailLaterLiveCaller(t *testing.T) {
 func TestSingleFlightFollowerSurvivesLeaderCancellation(t *testing.T) {
 	var mu sync.Mutex
 	var queries []string
-	cfg := identityConfig(&mu, &queries, 30*time.Millisecond, true)
+	// The query must still be running when the leader is cancelled, even on a busy CI host.
+	cfg := identityConfig(&mu, &queries, 500*time.Millisecond, true)
 
 	base := gqlloader.WithContext(context.Background(), gqlloader.NewRegistry())
 	leaderCtx, cancelLeader := context.WithCancel(base)

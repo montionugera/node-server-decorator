@@ -265,9 +265,10 @@ describe('@distributedLock Decorator', () => {
     };
 
     class BlipService {
-      @distributedLock({ key: 'lock:blip', ttlMs: 90, adapter })
+      // Renews every ~300ms, so the retry after the failed tick has room to run on a busy CI host.
+      @distributedLock({ key: 'lock:blip', ttlMs: 900, adapter })
       async run() {
-        await new Promise((r) => setTimeout(r, 150));
+        await new Promise((r) => setTimeout(r, 1500));
         return 'completed';
       }
     }
