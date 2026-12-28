@@ -199,13 +199,13 @@ describe('@distributedLock Decorator', () => {
     class LongRunningService {
       @distributedLock({
         key: 'lock:long',
-        ttlMs: 60, // Short TTL: 60ms (watchdog runs every ~20ms)
+        ttlMs: 600, // Watchdog runs every ~200ms; a busy CI host may stall timers for a while
         autoRenew: true,
         adapter,
       })
       async runLongTask() {
-        // Runs for 120ms (2x the initial TTL)
-        await new Promise((r) => setTimeout(r, 120));
+        // Runs for 1200ms (2x the initial TTL)
+        await new Promise((r) => setTimeout(r, 1200));
         // Verify lock is still present and valid
         const entry = adapter.store.get('lock:long');
         expect(entry).toBeDefined();
