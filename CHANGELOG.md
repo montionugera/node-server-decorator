@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.31 - 2026-12-28
+
+- chore(ci): move all CI jobs off GitHub-hosted runners with fork-PR guards (#1320) (#27)
+- feat(core): add shared HS256 JWT verifier and #1229 startup secret guard (#1424) (#28)
+- ci: run releases safely from the repo's own ephemeral runner (#29)
+
 ## 2.0.30 - 2026-12-08
 
 - chore(release): finalize 2.13 cleanup on main

@@ -1,6 +1,6 @@
 {
   "name": "@montionugera/joy-signal",
-  "version": "2.0.30",
+  "version": "2.0.31",
   "description": "joy-signal client: consent-gated events, SSR flags for SvelteKit, optional GA4 adapter.",
   "type": "module",
   "main": "dist/index.js",
